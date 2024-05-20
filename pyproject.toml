@@ -1,0 +1,25 @@
+[tool.poetry]
+name        = "extcolors"
+version     = "1.0.0"
+description = "Extract colors from an image."
+authors     = ["CairX <lazycairx@gmail.com>"]
+license     = "MIT"
+readme      = "README.rst"
+
+[tool.poetry.dependencies]
+python     = "^3.8"
+pillow     = "^10.3.0"
+convcolors = "^2.2.0"
+
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2.1"
+tox    = "^4.15.0"
+yapf   = "^0.40.2"
+
+[tool.poetry.scripts]
+extcolors = "extcolors.command:main"
+
+[build-system]
+requires      = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
