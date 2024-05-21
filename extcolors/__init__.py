@@ -1,75 +1,94 @@
 import collections
+import itertools as itools
+from dataclasses import dataclass
+from typing import Any, Dict, List, Sequence
 
 from convcolors import rgb_to_lab
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from extcolors import difference
 
 __version__ = "1.0.0"
 
-DEFAULT_TOLERANCE = 32
+DEFAULT_TOLERANCE = 25
+DEFAULT_LIMIT = 0.997
+
+RGB = Sequence[int]
 
 
+@dataclass
 class Color:
-    def __init__(self, rgb=None, lab=None, count=0):
-        self.rgb = rgb
-        self.lab = lab
-        self.count = count
-        self.compressed = False
+    rgb: RGB | None
+    lab: Any | None
+    count: int
+    compressed: bool = False
 
-    def __lt__(self, other):
+    def __lt__(self, other: "Color"):
         return self.count < other.count
 
 
-def extract_from_image(img, tolerance=DEFAULT_TOLERANCE, limit=None):
+def extract_from_image(
+    img: Image.Image, tolerance: int = DEFAULT_TOLERANCE, limit: float = DEFAULT_LIMIT
+):
     pixels = _load(img)
     pixel_count = len(pixels)
     pixels = _filter_fully_transparent(pixels)
     pixels = _strip_alpha(pixels)
-    colors = _count_colors(pixels)
+    colors: list[Color] = _count_colors(pixels)
     colors = _compress(colors, tolerance)
 
-    if limit:
+    if limit > 1:
         limit = min(int(limit), len(colors))
         colors = colors[:limit]
+    elif limit > 0 and limit < 1:
+        limit = limit * pixel_count
+        cumulative_sum = itools.takewhile(
+            lambda i: i < limit,
+            itools.accumulate([color.count for color in colors]),
+        )
 
-    colors = [(color.rgb, color.count) for color in colors]
+        index_limit = len(list(cumulative_sum)) + 1
+        colors = colors[:index_limit]
 
-    return colors, pixel_count
+    color_list = [(color.rgb, color.count) for color in colors]
 
-
-def extract_from_path(path, tolerance=DEFAULT_TOLERANCE, limit=None):
-    img = Image.open(path)
-    return extract_from_image(img, tolerance, limit)
+    return color_list, pixel_count
 
 
-def _load(img):
+def extract_from_path(
+    path: str, tolerance: int = DEFAULT_TOLERANCE, limit: float | None = None
+):
+    img = Image.open(path)  # type: ignore
+    return extract_from_image(img, tolerance, limit or 0)
+
+
+def _load(img: Image.Image) -> List[RGB]:
     img = img.convert("RGBA")
-    return list(img.getdata())
+    return list(img.getdata())  # type: ignore
 
 
-def _filter_fully_transparent(pixels):
+def _filter_fully_transparent(pixels: List[RGB]) -> List[RGB]:
     return [p for p in pixels if p[3] > 0]
 
 
-def _strip_alpha(pixels):
+def _strip_alpha(pixels: List[RGB]) -> List[RGB]:
     return [(p[0], p[1], p[2]) for p in pixels]
 
 
-def _count_colors(pixels):
-    counter = collections.defaultdict(int)
+def _count_colors(pixels: List[RGB]):
+    counter: Dict[RGB, int] = collections.defaultdict(int)
     for color in pixels:
         counter[color] += 1
 
-    colors = []
+    colors: List[Color] = []
     for rgb, count in counter.items():
-        lab = rgb_to_lab(rgb)
-        colors.append(Color(rgb=rgb, lab=lab, count=count))
+        lab = rgb_to_lab(rgb)  # type: ignore
+        colors.append(Color(rgb=rgb, lab=lab, count=count))  # type: ignore
 
     return colors
 
 
-def _compress(colors, tolerance):
+def _compress(colors: List[Color], tolerance: int):
     colors.sort(reverse=True)
 
     if tolerance <= 0:
@@ -84,8 +103,10 @@ def _compress(colors, tolerance):
             while j < len(colors):
                 smaller = colors[j]
 
-                if not smaller.compressed and difference.cie76(
-                        larger.lab, smaller.lab) < tolerance:
+                if (
+                    not smaller.compressed
+                    and difference.cie76(larger.lab, smaller.lab) < tolerance  # type: ignore
+                ):
                     larger.count += smaller.count
                     smaller.compressed = True
 
