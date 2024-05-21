@@ -11,7 +11,7 @@ from extcolors import difference
 __version__ = "1.0.0"
 
 DEFAULT_TOLERANCE = 25
-DEFAULT_LIMIT = 0.997
+DEFAULT_LIMIT = 0.99
 
 RGB = Sequence[int]
 
