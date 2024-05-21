@@ -182,7 +182,6 @@ def main():
     timestamp = datetime.now().strftime("%Y-%m-%d %H%M%S")
     filename = f"{palette_name}-{timestamp}"
 
-    print(args.limit)
     colors, pixel_count = extract_from_path(str(path), args.tolerance, args.limit)
     colors = cast(ColorList, colors)
     if not args.silence:
