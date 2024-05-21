@@ -68,15 +68,15 @@ def gimp_color_palette_result(colors: ColorList, filename: str, palette: str):
             file.write("{}\t{}\t{}\n".format(rgb[0], rgb[1], rgb[2]))
 
 
-def export_colorslurp_collection(colors: ColorList, name: str):
-    cscollection = ColorSlurpPalette(name=name, version=1, colors=[])
+def export_colorslurp_collection(colors: ColorList, filename: str, palette: str):
+    cscollection = ColorSlurpPalette(name=palette, version=1, colors=[])
     color_key = ["r", "g", "b", "a"]
     for color in colors:
         rgb, _ = color
         rgba = {k: str(round(v / 255, 8)) for k, v in zip(color_key, rgb)}
         rgba.update({"name": "", "a": "1.0"})
         cscollection.colors.append(rgba)
-    with open(f"{name}.cscollection", "w", encoding="utf-8") as file:
+    with open(f"{filename}.cscollection", "w", encoding="utf-8") as file:
         data = dataclasses.asdict(cscollection)
         file.write(json.dumps(data))
 
@@ -187,8 +187,17 @@ def main():
     if not args.silence:
         print_result(colors, pixel_count)
     if args.image:
+        if isinstance(args.image, str):
+            fp = Path(args.image)
+            filename = str(fp.parent / fp.stem)
         image_result(colors, size=150, filename=filename)
     if args.gpl:
+        if isinstance(args.gpl, str):
+            fp = Path(args.gpl)
+            filename = str(fp.parent / fp.stem)
         gimp_color_palette_result(colors, filename=filename, palette=palette_name)
     if args.colorslurp:
-        export_colorslurp_collection(colors, name=palette_name)
+        if isinstance(args.colorslurp, str):
+            fp = Path(args.colorslurp)
+            filename = str(fp.parent / fp.stem)
+        export_colorslurp_collection(colors, filename=filename, palette=palette_name)
