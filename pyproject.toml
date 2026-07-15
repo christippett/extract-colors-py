@@ -7,7 +7,7 @@ authors = [
     { name = "CairX", email = "lazycairx@gmail.com" }
 ]
 license = { text = "MIT" }
-readme = "README.rst"
+readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
     "pillow>=10.3.0",
