@@ -1,25 +1,41 @@
-[tool.poetry]
-name        = "extcolors"
-version     = "1.0.0"
+[project]
+name = "extcolors"
+version = "1.0.0"
 description = "Extract colors from an image."
-authors     = ["CairX <lazycairx@gmail.com>"]
-license     = "MIT"
-readme      = "README.rst"
+authors = [
+    { name = "CairX", email = "lazycairx@gmail.com" }
+]
+license = { text = "MIT" }
+readme = "README.rst"
+requires-python = ">=3.8"
+dependencies = [
+    "pillow>=10.3.0",
+    "convcolors>=2.2.0"
+]
 
-[tool.poetry.dependencies]
-python     = "^3.8"
-pillow     = "^10.3.0"
-convcolors = "^2.2.0"
-
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.2.1"
-tox    = "^4.15.0"
-yapf   = "^0.40.2"
-
-[tool.poetry.scripts]
+[project.scripts]
 extcolors = "extcolors.command:main"
 
+[dependency-groups]
+dev = [
+    "pytest>=8.2.1",
+    "tox>=4.15.0",
+    "yapf>=0.40.2"
+]
+
 [build-system]
-requires      = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.tox]
+legacy_tox_ini = """
+    [tox]
+    envlist = py36,py37,py38,py39
+
+    [testenv]
+    deps = pytest
+    commands = pytest {posargs}
+"""
