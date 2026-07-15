@@ -1,8 +1,9 @@
 [project]
 name = "extcolors"
-version = "1.0.0"
+version = "1.1.0"
 description = "Extract colors from an image."
 authors = [
+    { name = "christippett", email = "git@christippett.dev" },
     { name = "CairX", email = "lazycairx@gmail.com" }
 ]
 license = { text = "MIT" }
