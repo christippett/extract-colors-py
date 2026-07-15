@@ -20,8 +20,8 @@ extcolors = "extcolors.command:main"
 [dependency-groups]
 dev = [
     "pytest>=8.2.1",
+    "ruff>=0.15.21",
     "tox>=4.15.0",
-    "yapf>=0.40.2",
 ]
 
 [build-system]
@@ -40,3 +40,6 @@ legacy_tox_ini = """
     deps = pytest
     commands = pytest {posargs}
 """
+[tool.ruff]
+line-length = 92
+indent-width = 4

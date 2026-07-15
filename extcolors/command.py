@@ -95,9 +95,7 @@ def parse_limit(v: str):
     return value
 
 
-def construct_filename(
-    original: str, custom: str | bool, timestamp: str, extension: str
-):
+def construct_filename(original: str, custom: str | bool, timestamp: str, extension: str):
     filename = ""
     if isinstance(custom, str):
         filename = custom
@@ -113,9 +111,7 @@ def main():
         description="Extract colors from a specified image. "
         "Colors are grouped based on visual similarities using the CIE76 formula."
     )
-    parser.add_argument(
-        "--version", action="version", version=f"%(prog)s {__version__}"
-    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("path", metavar="PATH")
     parser.add_argument(
         "-t",
@@ -143,7 +139,7 @@ def main():
         "-s",
         "--silence",
         action="store_true",
-        help="Silences the default output. " "Doesn't effect any other output option.",
+        help="Silences the default output. Doesn't effect any other output option.",
     )
     parser.add_argument(
         "-i",
@@ -152,8 +148,7 @@ def main():
         default=None,
         const=True,
         metavar="NAME",
-        help="Output the result to an image palette. "
-        "A name for the file can be supplied.",
+        help="Output the result to an image palette. A name for the file can be supplied.",
     )
     parser.add_argument(
         "-g",

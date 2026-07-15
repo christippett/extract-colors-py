@@ -28,7 +28,7 @@ CIE76_SETS = (
     # Red - Cyan
     ((50,  65, 45), (60, -35, -5), 112.2497),
     ((60, -35, -5), (50,  65, 45), 112.2497),
-) # yapf: disable
+)
 
 
 def within_tolerance(value, expected):
