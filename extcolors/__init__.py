@@ -65,6 +65,8 @@ def extract_from_path(
 
 def _load(img: Image.Image) -> List[RGB]:
     img = img.convert("RGBA")
+    if hasattr(img, "get_flattened_data"):
+        return list(img.get_flattened_data())
     return list(img.getdata())
 
 
