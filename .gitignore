@@ -19,4 +19,11 @@ dist/
 
 # Colour Palettes
 *.cscollection
-*.abe
+*.ase
+*.aco
+*.gpl
+*.swatches
+*.clr
+*.xcassets
+*.css
+*.json
