@@ -1,8 +1,7 @@
 import collections
 import itertools as itools
 from dataclasses import dataclass
-from typing import List
-from typing import cast
+from typing import List, cast
 
 from convcolors import rgb_to_lab
 from PIL import Image
