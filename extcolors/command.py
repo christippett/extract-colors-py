@@ -65,20 +65,21 @@ def gimp_color_palette_result(colors: ColorList, filename: str, palette: str):
         file.write(f"GIMP Palette\nName: {palette}\n")
         for color in colors:
             rgb = color[0]
-            file.write("{}\t{}\t{}\n".format(rgb[0], rgb[1], rgb[2]))
+            file.write(f"{rgb[0]}\t{rgb[1]}\t{rgb[2]}\n")
 
 
 def export_colorslurp_collection(colors: ColorList, filename: str, palette: str):
     cscollection = ColorSlurpPalette(name=palette, version=1, colors=[])
-    color_key = ["r", "g", "b", "a"]
-    for color in colors:
-        rgb, _ = color
-        rgba = {k: str(round(v / 255, 8)) for k, v in zip(color_key, rgb)}
-        rgba.update({"name": "", "a": "1.0"})
-        cscollection.colors.append(rgba)
+    for rgb, _ in colors:
+        cscollection.colors.append({
+            "r": str(round(rgb[0] / 255, 8)),
+            "g": str(round(rgb[1] / 255, 8)),
+            "b": str(round(rgb[2] / 255, 8)),
+            "a": "1.0",
+            "name": "",
+        })
     with open(f"{filename}.cscollection", "w", encoding="utf-8") as file:
-        data = dataclasses.asdict(cscollection)
-        file.write(json.dumps(data))
+        file.write(json.dumps(dataclasses.asdict(cscollection)))
 
 
 def parse_tolerance(v: str):

@@ -1,7 +1,8 @@
 import collections
 import itertools as itools
 from dataclasses import dataclass
-from typing import Any, Dict, List, Sequence
+from typing import List
+from typing import cast
 
 from convcolors import rgb_to_lab
 from PIL import Image
@@ -13,13 +14,13 @@ __version__ = "1.0.0"
 DEFAULT_TOLERANCE = 25
 DEFAULT_LIMIT = 0.99
 
-RGB = Sequence[int]
+RGB = tuple[int, int, int]
 
 
 @dataclass
 class Color:
-    rgb: RGB | None
-    lab: Any | None
+    rgb: RGB
+    lab: tuple[float, float, float]
     count: int
     compressed: bool = False
 
@@ -58,15 +59,13 @@ def extract_from_image(
 def extract_from_path(
     path: str, tolerance: int = DEFAULT_TOLERANCE, limit: float | None = None
 ):
-    img = Image.open(path)  # type: ignore
+    img: Image.Image = cast(Image.Image, Image.open(path))
     return extract_from_image(img, tolerance, limit or 0)
 
 
 def _load(img: Image.Image) -> List[RGB]:
     img = img.convert("RGBA")
-    if hasattr(img, "get_flattened_data"):
-        return list(img.get_flattened_data())  # type: ignore
-    return list(img.getdata())  # type: ignore
+    return list(img.getdata())
 
 
 def _filter_fully_transparent(pixels: List[RGB]) -> List[RGB]:
@@ -78,14 +77,10 @@ def _strip_alpha(pixels: List[RGB]) -> List[RGB]:
 
 
 def _count_colors(pixels: List[RGB]):
-    counter: Dict[RGB, int] = collections.defaultdict(int)
-    for color in pixels:
-        counter[color] += 1
-
     colors: List[Color] = []
-    for rgb, count in counter.items():
-        lab = rgb_to_lab(rgb)  # type: ignore
-        colors.append(Color(rgb=rgb, lab=lab, count=count))  # type: ignore
+    for rgb, count in collections.Counter(pixels).items():
+        lab = cast(tuple[float, float, float], rgb_to_lab(rgb))
+        colors.append(Color(rgb=rgb, lab=lab, count=count))
 
     return colors
 
@@ -96,24 +91,17 @@ def _compress(colors: List[Color], tolerance: int):
     if tolerance <= 0:
         return colors
 
-    i = 0
-    while i < len(colors):
-        larger = colors[i]
+    for i, larger in enumerate(colors):
+        if larger.compressed:
+            continue
 
-        if not larger.compressed:
-            j = i + 1
-            while j < len(colors):
-                smaller = colors[j]
-
-                if (
-                    not smaller.compressed
-                    and difference.cie76(larger.lab, smaller.lab) < tolerance  # type: ignore
-                ):
-                    larger.count += smaller.count
-                    smaller.compressed = True
-
-                j += 1
-        i += 1
+        for smaller in colors[i + 1 :]:
+            if (
+                not smaller.compressed
+                and difference.cie76(larger.lab, smaller.lab) < tolerance
+            ):
+                larger.count += smaller.count
+                smaller.compressed = True
 
     colors = [color for color in colors if not color.compressed]
     colors.sort(reverse=True)

@@ -13,7 +13,7 @@ def cie76(c1, c2):
 
     E* = 2.3 corresponds to a JND (just noticeable difference)
     """
-    l = c2[0] - c1[0]
+    L = c2[0] - c1[0]
     a = c2[1] - c1[1]
     b = c2[2] - c1[2]
-    return math.sqrt((l * l) + (a * a) + (b * b))
+    return math.sqrt((L * L) + (a * a) + (b * b))
