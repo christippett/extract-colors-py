@@ -16,3 +16,7 @@ dist/
 
 # tox Enviroment
 .tox/
+
+# Colour Palettes
+*.cscollection
+*.abe
