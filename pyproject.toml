@@ -21,7 +21,7 @@ extcolors = "extcolors.command:main"
 dev = [
     "pytest>=8.2.1",
     "tox>=4.15.0",
-    "yapf>=0.40.2"
+    "yapf>=0.40.2",
 ]
 
 [build-system]
