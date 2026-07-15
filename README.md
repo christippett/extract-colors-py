@@ -8,7 +8,21 @@ While the image will provide a palette for a visual representation.
 
 ## Installation
 
-### Package
+### With uv (Recommended)
+
+To install the command-line tool globally:
+
+```bash
+$ uv tool install extcolors
+```
+
+To add it as a dependency to your project:
+
+```bash
+$ uv add extcolors
+```
+
+### With pip
 
 ```bash
 $ pip install extcolors
@@ -22,7 +36,7 @@ $ pip install extcolors
 4. Run the following command:
 
 ```bash
-$ pip install .
+$ uv pip install .  # or pip install .
 ```
 
 ## Usage
