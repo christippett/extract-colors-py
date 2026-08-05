@@ -1,4 +1,5 @@
-# extract-colors-py
+<img alt="extract-colors-py" src="docs/extcolors.png" width="70%" />
+<br />
 
 Command-line tool to extract colors from an image.
 The result will presented in two formats, text and image.
