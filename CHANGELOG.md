@@ -1,5 +1,10 @@
 # Changelog
 
+## Drop support for Python 3.8
+Python 3.8 has reached its end-of-life and is no longer supported.
+The minimum supported version is now Python 3.9.
+`PEP 602 - Python 3.8 Release Schedule <https://www.python.org/dev/peps/pep-0602/>`_.
+
 ## Output format flag
 The output format flags ``-i``/``--image``, ``-g``/``--gpl`` and
 ``-c``/``--colorslurp`` have been replaced by a single ``-f``/``--format``
