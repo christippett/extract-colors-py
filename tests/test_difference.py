@@ -1,6 +1,5 @@
 from extcolors import difference
 
-
 CIE76_SETS = (
     # White - Black
     ((100, 0, 0), (  0, 0, 0), 100),

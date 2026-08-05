@@ -35,9 +35,10 @@ def test_format_omitted_defaults_to_none():
     assert args.format is None
 
 
-def test_format_invalid_raises():
+@pytest.mark.parametrize("bad_format", ["invalid", "terminal"])
+def test_format_invalid_raises(bad_format):
     with pytest.raises(SystemExit):
-        build_parser().parse_args(["image.png", "-f", "invalid"])
+        build_parser().parse_args(["image.png", "-f", bad_format])
 
 
 def test_format_extra_token_rejected():
@@ -48,7 +49,7 @@ def test_format_extra_token_rejected():
 def test_main_outputs_multiple_formats(tmp_path, monkeypatch):
     data_path = DATA_DIR / "16x16_8x8_black_square_transparent_border.png"
     monkeypatch.setattr(
-        sys, "argv", ["extcolors", str(data_path), "-s", "-f", "image", "-f", "gpl"]
+        sys, "argv", ["extcolors", str(data_path), "-f", "image", "-f", "gpl"]
     )
     monkeypatch.chdir(tmp_path)
     main()
@@ -62,8 +63,26 @@ def test_main_outputs_multiple_formats(tmp_path, monkeypatch):
 def test_main_outputs_colorslurp(tmp_path, monkeypatch):
     data_path = DATA_DIR / "16x16_8x8_black_square_transparent_border.png"
     monkeypatch.setattr(
-        sys, "argv", ["extcolors", str(data_path), "-s", "-f", "colorslurp"]
+        sys, "argv", ["extcolors", str(data_path), "-f", "colorslurp"]
     )
     monkeypatch.chdir(tmp_path)
     main()
     assert Path(f"{data_path.stem}.cscollection").exists()
+
+
+def test_default_output_plain_when_not_tty(capsys, monkeypatch):
+    data_path = DATA_DIR / "16x16_8x8_black_square_transparent_border.png"
+    monkeypatch.setattr(sys, "argv", ["extcolors", str(data_path)])
+    main()
+    out = capsys.readouterr().out
+    assert "rgb(0, 0, 0)" in out
+    assert "\x1b[" not in out
+
+
+def test_default_output_colored_when_tty(capsys, monkeypatch):
+    data_path = DATA_DIR / "16x16_8x8_black_square_transparent_border.png"
+    monkeypatch.setattr(sys, "argv", ["extcolors", str(data_path)])
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    main()
+    out = capsys.readouterr().out
+    assert "\x1b[48;2;" in out

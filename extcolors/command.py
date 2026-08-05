@@ -1,10 +1,13 @@
+from __future__ import annotations
+
 import argparse
 import dataclasses
 import json
 import math
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Tuple, cast
+from typing import List, Tuple, cast
 
 from PIL import Image, ImageDraw
 
@@ -21,27 +24,32 @@ from extcolors import (
 class ColorSlurpPalette:
     name: str
     version: int
-    colors: List[Dict[str, str]]
+    colors: list[dict[str, str]]
 
 
 ColorList = List[Tuple[RGB, int]]
 
 
 def print_result(colors: ColorList, pixel_count: int):
-    print("Extracted colors:")
     color_count = pixel_count
     cumulative_total = 0
     for color in colors:
-        rgb = str(color[0])
+        rgb = "rgb" + str(color[0])
         count = color[1]
         cumulative_total += count
         cumulative_percentage = cumulative_total / pixel_count
-        percentage = "{:.2f}".format((float(count) / float(color_count)) * 100.0)
-        print(
-            f"{rgb:15}:{percentage:>7}% [{round(cumulative_percentage * 100, 2)}] ({count})"
-        )
-
-    print(f"\nPixels in output: {color_count} of {pixel_count}")
+        percentage = f"{(float(count) / float(color_count)) * 100.0:.1f}"
+        swatch = ""
+        if sys.stdout.isatty():
+            r, g, b = color[0]
+            swatch = f"\x1b[48;2;{r};{g};{b}m  \x1b[0m "
+            print(
+              f"{swatch}\x1b[3;39m{rgb:20}\x1b[0m\t{percentage:>7}% \x1b[2;39m{round(cumulative_percentage * 100, 1)}%\x1b[0m"
+            )
+        else:
+          print(
+            f"{rgb:20}\t{percentage:>7}% [{round(cumulative_percentage * 100, 1)}%]"
+          )
 
 
 def image_result(colors: ColorList, size: int, filename: str, extension: str = "png"):
@@ -116,7 +124,7 @@ def build_parser():
         help="Group colors to limit the output and give a better visual representation. "
         "Based on a scale from 0 to 100. Where 0 won't group any color and 100 will group all colors into one. "
         "Tolerance 0 will bypass all conversion. "
-        "Defaults to {}.".format(DEFAULT_TOLERANCE),
+        f"Defaults to {DEFAULT_TOLERANCE}.",
     )
     parser.add_argument(
         "-l",
@@ -126,12 +134,6 @@ def build_parser():
         default=DEFAULT_LIMIT,
         metavar="N",
         help="Upper limit to the number of extracted colors presented in the output.",
-    )
-    parser.add_argument(
-        "-s",
-        "--silence",
-        action="store_true",
-        help="Silences the default output. Doesn't effect any other output option.",
     )
     parser.add_argument(
         "-f",
@@ -154,8 +156,6 @@ def main():
 
     colors, pixel_count = extract_from_path(str(path), args.tolerance, args.limit)
     colors = cast(ColorList, colors)
-    if not args.silence:
-        print_result(colors, pixel_count)
     if args.format:
         for fmt in args.format:
             if fmt == "image":
@@ -164,3 +164,5 @@ def main():
                 gimp_color_palette_result(colors, filename=filename, palette=filename)
             elif fmt == "colorslurp":
                 export_colorslurp_collection(colors, filename=filename, palette=filename)
+    else:
+      print_result(colors, pixel_count)

@@ -6,7 +6,9 @@ The output format flags ``-i``/``--image``, ``-g``/``--gpl`` and
 flag. Repeat the flag to generate multiple outputs in a single run. Each
 output file uses the name of the input image with the format's extension.
 The image palette appends the suffix `` [palette]`` so it never overwrites
-the source image::
+the source image. The ``-s``/``--silence`` flag has been removed; requesting
+a format now replaces the text output entirely. The text output shows each
+color with an ANSI colored swatch when printed to a terminal::
 
     $ extcolors gameboy.png -f image -f gpl
 

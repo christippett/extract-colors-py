@@ -81,21 +81,24 @@ There is also the option to use an image already loaded through [pillow](https:/
 
 When the application is done it will output information about the
 execution. The information contains the extracted colors presented in
-the RGB color space along with their occurrence rate.
+the RGB color space along with their occurrence rate. When the output
+is sent to a terminal each color is shown with a colored swatch using
+ANSI escape codes; when the output is piped or redirected the plain
+text below is produced.
+
+Requesting an output format with `-f` replaces the text output with
+the file output.
 
 Output based on `gameboy.png`:
 
 ```text
-Extracted colors:
-(0, 172, 170)  :  80.43% (386062)
-(245, 245, 245):  12.41% (59559)
-(82, 90, 92)   :   3.71% (17824)
-(102, 184, 52) :   3.14% (15080)
-(236, 27, 111) :   0.27% (1302)
-(255, 180, 0)  :   0.03% (137)
-(241, 148, 185):   0.01% (36)
-
-Pixels in output: 480000 of 480000
+rgb(0, 172, 170)  	   80.4% [80.4%]
+rgb(245, 245, 245)	   12.4% [92.8%]
+rgb(82, 90, 92)   	    3.7% [96.6%]
+rgb(102, 184, 52) 	    3.1% [99.7%]
+rgb(236, 27, 111) 	    0.3% [100.0%]
+rgb(255, 180, 0)  	    0.0% [100.0%]
+rgb(241, 148, 185)	    0.0% [100.0%]
 ```
 
 ### Output - Image
@@ -140,7 +143,7 @@ The file will use the name of the original image.
 $ extcolors gameboy.png -f colorslurp
 ```
 
-Multiple formats can be generated in a single run by providing the
+Multiple formats can be output in a single run by providing the
 `-f` / `--format` flag multiple times:
 
 ```bash
@@ -154,7 +157,7 @@ This results in the files `gameboy [palette].png` and `gameboy.gpl`.
 Generated output from the command-line argument `extcolors --help`.
 
 ```text
-usage: extcolors [-h] [--version] [-t [N]] [-l [N]] [-s] [-f FORMAT] PATH
+usage: extcolors [-h] [--version] [-t [N]] [-l [N]] [-f FORMAT] PATH
 
 Extract colors from a specified image. Colors are grouped based on visual
 similarities using the CIE76 formula.
@@ -172,8 +175,6 @@ options:
                        conversion. Defaults to 25.
   -l, --limit [N]      Upper limit to the number of extracted colors presented
                        in the output.
-  -s, --silence        Silences the default output. Doesn't effect any other
-                       output option.
   -f, --format FORMAT  Output the result to a file in the given format. Can be
                        used multiple times to output multiple formats.
 ```

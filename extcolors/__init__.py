@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import collections
 import itertools as itools
 from dataclasses import dataclass
-from typing import List, cast
+from typing import cast
 
 from convcolors import rgb_to_lab
 from PIL import Image
@@ -14,6 +16,7 @@ DEFAULT_TOLERANCE = 25
 DEFAULT_LIMIT = 0.99
 
 RGB = tuple[int, int, int]
+RGBA = tuple[int, int, int, int]
 
 
 @dataclass
@@ -23,7 +26,7 @@ class Color:
     count: int
     compressed: bool = False
 
-    def __lt__(self, other: "Color"):
+    def __lt__(self, other: Color):
         return self.count < other.count
 
 
@@ -62,23 +65,23 @@ def extract_from_path(
     return extract_from_image(img, tolerance, limit or 0)
 
 
-def _load(img: Image.Image) -> List[RGB]:
+def _load(img: Image.Image) -> list[RGBA]:
     img = img.convert("RGBA")
     if hasattr(img, "get_flattened_data"):
-        return list(img.get_flattened_data())
-    return list(img.getdata())
+        return cast(list[RGBA], list(img.get_flattened_data()))
+    return cast(list[RGBA], list(img.getdata()))
 
 
-def _filter_fully_transparent(pixels: List[RGB]) -> List[RGB]:
+def _filter_fully_transparent(pixels: list[RGBA]) -> list[RGBA]:
     return [p for p in pixels if p[3] > 0]
 
 
-def _strip_alpha(pixels: List[RGB]) -> List[RGB]:
+def _strip_alpha(pixels: list[RGBA]) -> list[RGB]:
     return [(p[0], p[1], p[2]) for p in pixels]
 
 
-def _count_colors(pixels: List[RGB]):
-    colors: List[Color] = []
+def _count_colors(pixels: list[RGB]):
+    colors: list[Color] = []
     for rgb, count in collections.Counter(pixels).items():
         lab = cast(tuple[float, float, float], rgb_to_lab(rgb))
         colors.append(Color(rgb=rgb, lab=lab, count=count))
@@ -86,7 +89,7 @@ def _count_colors(pixels: List[RGB]):
     return colors
 
 
-def _compress(colors: List[Color], tolerance: int):
+def _compress(colors: list[Color], tolerance: int):
     colors.sort(reverse=True)
 
     if tolerance <= 0:
