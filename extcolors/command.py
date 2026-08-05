@@ -96,18 +96,27 @@ def parse_limit(v: str):
     return value
 
 
-def construct_filename(original: str, custom: str | bool, timestamp: str, extension: str):
-    filename = ""
-    if isinstance(custom, str):
-        filename = custom
-        if not filename.endswith(extension):
-            filename = f"{filename}{extension}"
-    else:
-        filename = f"{original} {timestamp}{extension}"
-    return filename
+FORMAT_CHOICES = ("image", "gpl", "colorslurp")
 
 
-def main():
+class FormatAction(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        fmt = values[0].lower()
+        if fmt not in FORMAT_CHOICES:
+            raise argparse.ArgumentError(self, f"invalid format: {values[0]}")
+        if len(values) > 2:
+            raise argparse.ArgumentError(
+                self, f"too many arguments for format: {' '.join(values)}"
+            )
+        name = values[1] if len(values) == 2 else True
+        formats = getattr(namespace, self.dest, None)
+        if formats is None:
+            formats = []
+            setattr(namespace, self.dest, formats)
+        formats.append((fmt, name))
+
+
+def build_parser():
     parser = argparse.ArgumentParser(
         description="Extract colors from a specified image. "
         "Colors are grouped based on visual similarities using the CIE76 formula."
@@ -143,34 +152,20 @@ def main():
         help="Silences the default output. Doesn't effect any other output option.",
     )
     parser.add_argument(
-        "-i",
-        "--image",
-        nargs="?",
-        default=None,
-        const=True,
-        metavar="NAME",
-        help="Output the result to an image palette. A name for the file can be supplied.",
+        "-f",
+        "--format",
+        action=FormatAction,
+        nargs="+",
+        metavar="FORMAT [NAME]",
+        help="Output the result to a file in the given format: "
+        "image, gpl or colorslurp. A name for the file can be supplied. "
+        "Can be used multiple times to output multiple formats.",
     )
-    parser.add_argument(
-        "-g",
-        "--gpl",
-        nargs="?",
-        default=None,
-        const=True,
-        metavar="NAME",
-        help="Output the result to a GIMP color palette (GPL). "
-        "A name for the palette can be supplied.",
-    )
-    parser.add_argument(
-        "-c",
-        "--colorslurp",
-        nargs="?",
-        default=None,
-        const=True,
-        metavar="NAME",
-        help="Output the result to a ColorSlurp palette (.cscollection). "
-        "A name for the palette can be supplied.",
-    )
+    return parser
+
+
+def main():
+    parser = build_parser()
     args = parser.parse_args()
 
     path = Path(args.path)
@@ -182,18 +177,18 @@ def main():
     colors = cast(ColorList, colors)
     if not args.silence:
         print_result(colors, pixel_count)
-    if args.image:
-        if isinstance(args.image, str):
-            fp = Path(args.image)
-            filename = str(fp.parent / fp.stem)
-        image_result(colors, size=150, filename=filename)
-    if args.gpl:
-        if isinstance(args.gpl, str):
-            fp = Path(args.gpl)
-            filename = str(fp.parent / fp.stem)
-        gimp_color_palette_result(colors, filename=filename, palette=palette_name)
-    if args.colorslurp:
-        if isinstance(args.colorslurp, str):
-            fp = Path(args.colorslurp)
-            filename = str(fp.parent / fp.stem)
-        export_colorslurp_collection(colors, filename=filename, palette=palette_name)
+    if args.format:
+        for fmt, name in args.format:
+            if isinstance(name, str):
+                fp = Path(name)
+                filename = str(fp.parent / fp.stem)
+            else:
+                filename = f"{palette_name}-{timestamp}"
+            if fmt == "image":
+                image_result(colors, size=150, filename=filename)
+            elif fmt == "gpl":
+                gimp_color_palette_result(colors, filename=filename, palette=palette_name)
+            elif fmt == "colorslurp":
+                export_colorslurp_collection(
+                    colors, filename=filename, palette=palette_name
+                )

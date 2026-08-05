@@ -1,5 +1,13 @@
 # Changelog
 
+## Output format flag
+The output format flags ``-i``/``--image``, ``-g``/``--gpl`` and
+``-c``/``--colorslurp`` have been replaced by a single ``-f``/``--format``
+flag. Provide the format followed by an optional name and repeat the flag to
+generate multiple outputs in a single run::
+
+    $ extcolors gameboy.png -f image gameboy-palette -f gpl gameboy-palette
+
 ## 1.0.0
 The major bump in version should have been done a long time ago but
 with no ability to correct the past we are taking the opportunity to do
