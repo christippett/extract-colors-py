@@ -46,7 +46,7 @@ $ extcolors gameboy.png
 
 In this example `gameboy.png` refers to the following [image](https://dribbble.com/shots/1056595-Gameboy-Free-PSD) created by [Rebecca Machamer](https://dribbble.com/rebeccamachamer).
 
-![gameboy.png](http://cairns.se/extcolors/gameboy.png)
+![gameboy.png](https://cairns.se/extcolors/gameboy.png)
 
 ### Input - Script
 
@@ -110,7 +110,7 @@ $ extcolors gameboy.png -f image
 
 This results in the file `gameboy [palette].png`.
 
-![gameboy-result-default.png](http://cairns.se/extcolors/gameboy-result-default.png)
+![gameboy-result-default.png](https://cairns.se/extcolors/gameboy-result-default.png)
 
 ### Output - GIMP Color Palette
 
@@ -190,7 +190,7 @@ blend in an external application before extracting the colors.
 The following image is 64 by 64 pixels large. The image consists of a
 border that is eight pixels wide and a fully transparent center.
 
-![example_fully_transparent.png](http://cairns.se/extcolors/example_fully_transparent.png)
+![example_fully_transparent.png](https://cairns.se/extcolors/example_fully_transparent.png)
 
 Extracting colors from the image results in following where one can
 observe how the fully transparent pixels are removed from the
@@ -209,7 +209,7 @@ The following image is 64 by 64 pixels large. The image consists of
 a border that is eight pixels wide and a center that has the same color
 as the border but with the alpha value set to 50% transparency.
 
-![example_partially_transparent.png](http://cairns.se/extcolors/example_partially_transparent.png)
+![example_partially_transparent.png](https://cairns.se/extcolors/example_partially_transparent.png)
 
 Extracting colors from the image results in following where one can
 observe how the semi transparent color has been combined with the fully
