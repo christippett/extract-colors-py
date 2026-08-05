@@ -10,36 +10,24 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 
 def test_format_image():
     args = build_parser().parse_args(["image.png", "-f", "image"])
-    assert args.format == [("image", True)]
+    assert args.format == ["image"]
 
 
 def test_format_long_and_equals_forms():
     parser = build_parser()
-    assert parser.parse_args(["image.png", "--format", "image"]).format == [
-        ("image", True)
-    ]
-    assert parser.parse_args(["image.png", "--format=image"]).format == [
-        ("image", True)
-    ]
+    assert parser.parse_args(["image.png", "--format", "image"]).format == ["image"]
+    assert parser.parse_args(["image.png", "--format=image"]).format == ["image"]
 
 
-def test_format_gpl_with_name():
-    args = build_parser().parse_args(
-        ["image.png", "--format", "gpl", "custom_gpl_name"]
-    )
-    assert args.format == [("gpl", "custom_gpl_name")]
-
-
-def test_format_case_insensitive():
-    args = build_parser().parse_args(["image.png", "-f", "IMAGE"])
-    assert args.format == [("image", True)]
+def test_format_choices():
+    parser = build_parser()
+    for choice in ("image", "gpl", "colorslurp"):
+        assert parser.parse_args(["image.png", "-f", choice]).format == [choice]
 
 
 def test_format_multiple():
-    args = build_parser().parse_args(
-        ["image.png", "-f", "image", "-f", "gpl", "custom_name"]
-    )
-    assert args.format == [("image", True), ("gpl", "custom_name")]
+    args = build_parser().parse_args(["image.png", "-f", "image", "-f", "gpl"])
+    assert args.format == ["image", "gpl"]
 
 
 def test_format_omitted_defaults_to_none():
@@ -52,40 +40,30 @@ def test_format_invalid_raises():
         build_parser().parse_args(["image.png", "-f", "invalid"])
 
 
-def test_format_too_many_arguments_raises():
+def test_format_extra_token_rejected():
     with pytest.raises(SystemExit):
-        build_parser().parse_args(["image.png", "-f", "image", "a", "b"])
+        build_parser().parse_args(["image.png", "-f", "image", "extra"])
 
 
 def test_main_outputs_multiple_formats(tmp_path, monkeypatch):
     data_path = DATA_DIR / "16x16_8x8_black_square_transparent_border.png"
-    custom = tmp_path / "custom"
     monkeypatch.setattr(
-        sys,
-        "argv",
-        [
-            "extcolors",
-            str(data_path),
-            "-s",
-            "-f",
-            "image",
-            str(custom),
-            "-f",
-            "gpl",
-            str(custom),
-        ],
+        sys, "argv", ["extcolors", str(data_path), "-s", "-f", "image", "-f", "gpl"]
     )
+    monkeypatch.chdir(tmp_path)
     main()
-    assert Path(f"{custom}.png").exists()
-    gpl = Path(f"{custom}.gpl")
+    stem = data_path.stem
+    assert Path(f"{stem} [palette].png").exists()
+    gpl = Path(f"{stem}.gpl")
     assert gpl.exists()
     assert gpl.read_text().startswith("GIMP Palette\n")
 
 
-def test_main_default_filename_when_unnamed(tmp_path, monkeypatch):
+def test_main_outputs_colorslurp(tmp_path, monkeypatch):
     data_path = DATA_DIR / "16x16_8x8_black_square_transparent_border.png"
-    monkeypatch.setattr(sys, "argv", ["extcolors", str(data_path), "-s", "-f", "image"])
+    monkeypatch.setattr(
+        sys, "argv", ["extcolors", str(data_path), "-s", "-f", "colorslurp"]
+    )
     monkeypatch.chdir(tmp_path)
     main()
-    outputs = list(tmp_path.glob("16x16_8x8_black_square_transparent_border-*.png"))
-    assert len(outputs) == 1
+    assert Path(f"{data_path.stem}.cscollection").exists()

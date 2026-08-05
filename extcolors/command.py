@@ -3,7 +3,6 @@ import dataclasses
 import json
 import math
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Tuple, cast
 
@@ -99,23 +98,6 @@ def parse_limit(v: str):
 FORMAT_CHOICES = ("image", "gpl", "colorslurp")
 
 
-class FormatAction(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        fmt = values[0].lower()
-        if fmt not in FORMAT_CHOICES:
-            raise argparse.ArgumentError(self, f"invalid format: {values[0]}")
-        if len(values) > 2:
-            raise argparse.ArgumentError(
-                self, f"too many arguments for format: {' '.join(values)}"
-            )
-        name = values[1] if len(values) == 2 else True
-        formats = getattr(namespace, self.dest, None)
-        if formats is None:
-            formats = []
-            setattr(namespace, self.dest, formats)
-        formats.append((fmt, name))
-
-
 def build_parser():
     parser = argparse.ArgumentParser(
         description="Extract colors from a specified image. "
@@ -154,11 +136,10 @@ def build_parser():
     parser.add_argument(
         "-f",
         "--format",
-        action=FormatAction,
-        nargs="+",
-        metavar="FORMAT [NAME]",
-        help="Output the result to a file in the given format: "
-        "image, gpl or colorslurp. A name for the file can be supplied. "
+        action="append",
+        choices=FORMAT_CHOICES,
+        metavar="FORMAT",
+        help="Output the result to a file in the given format. "
         "Can be used multiple times to output multiple formats.",
     )
     return parser
@@ -169,26 +150,17 @@ def main():
     args = parser.parse_args()
 
     path = Path(args.path)
-    palette_name = path.stem
-    timestamp = datetime.now().strftime("%Y-%m-%d %H%M%S")
-    filename = f"{palette_name}-{timestamp}"
+    filename = path.stem
 
     colors, pixel_count = extract_from_path(str(path), args.tolerance, args.limit)
     colors = cast(ColorList, colors)
     if not args.silence:
         print_result(colors, pixel_count)
     if args.format:
-        for fmt, name in args.format:
-            if isinstance(name, str):
-                fp = Path(name)
-                filename = str(fp.parent / fp.stem)
-            else:
-                filename = f"{palette_name}-{timestamp}"
+        for fmt in args.format:
             if fmt == "image":
-                image_result(colors, size=150, filename=filename)
+                image_result(colors, size=150, filename=f"{filename} [palette]")
             elif fmt == "gpl":
-                gimp_color_palette_result(colors, filename=filename, palette=palette_name)
+                gimp_color_palette_result(colors, filename=filename, palette=filename)
             elif fmt == "colorslurp":
-                export_colorslurp_collection(
-                    colors, filename=filename, palette=palette_name
-                )
+                export_colorslurp_collection(colors, filename=filename, palette=filename)

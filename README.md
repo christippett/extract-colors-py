@@ -104,12 +104,14 @@ Optionally when the application is done it can create an image which
 will contain the colors that where extracted sorted based on their
 occurrence rate, wrapping from  from left to right.
 
-If a name is provided that will be used otherwise the image will use the name of
-the original image along with an appended time stamp.
+The image will use the name of the original image with the suffix
+` [palette]` and a `.png` extension.
 
 ```bash
-$ extcolors gameboy.png -f image gameboy-palette
+$ extcolors gameboy.png -f image
 ```
+
+This results in the file `gameboy [palette].png`.
 
 ![gameboy-result-default.png](http://cairns.se/extcolors/gameboy-result-default.png)
 
@@ -119,13 +121,10 @@ Optionally when the application is done it can create a GIMP color
 palette. The colors that where extracted will sorted based in the
 palette based on their occurrence rate.
 
-If a name is provided that will be used for both the palette within the
-file as well as the filename. If a name isn't provided the palette will
-use the name of the original image and the file will use the original
-name along with an appended time stamp.
+The palette and the file will use the name of the original image.
 
 ```bash
-$ extcolors gameboy.png -f gpl "GameBoy Palette"
+$ extcolors gameboy.png -f gpl
 ```
 
 ### Output - ColorSlurp Palette
@@ -135,29 +134,27 @@ Optionally when the application is done it can create a
 imported into the ColorSlurp application. The colors will be sorted in the
 palette based on their occurrence rate.
 
-If a name is provided that will be used for the file. If a name isn't provided
-the file will use the name of the original image along with an appended time
-stamp.
+The file will use the name of the original image.
 
 ```bash
-$ extcolors gameboy.png -f colorslurp gameboy-palette
+$ extcolors gameboy.png -f colorslurp
 ```
 
 Multiple formats can be generated in a single run by providing the
 `-f` / `--format` flag multiple times:
 
 ```bash
-$ extcolors gameboy.png -f image gameboy-palette -f gpl gameboy-palette
+$ extcolors gameboy.png -f image -f gpl
 ```
+
+This results in the files `gameboy [palette].png` and `gameboy.gpl`.
 
 ## Additional Options
 
 Generated output from the command-line argument `extcolors --help`.
 
 ```text
-usage: extcolors [-h] [--version] [-t [N]] [-l [N]] [-s]
-                 [-f FORMAT [NAME] [FORMAT [NAME] ...]]
-                 PATH
+usage: extcolors [-h] [--version] [-t [N]] [-l [N]] [-s] [-f FORMAT] PATH
 
 Extract colors from a specified image. Colors are grouped based on visual
 similarities using the CIE76 formula.
@@ -166,22 +163,19 @@ positional arguments:
   PATH
 
 options:
-  -h, --help            show this help message and exit
-  --version             show program's version number and exit
-  -t, --tolerance [N]   Group colors to limit the output and give a better
-                        visual representation. Based on a scale from 0 to 100.
-                        Where 0 won't group any color and 100 will group all
-                        colors into one. Tolerance 0 will bypass all
-                        conversion. Defaults to 25.
-  -l, --limit [N]       Upper limit to the number of extracted colors
-                        presented in the output.
-  -s, --silence         Silences the default output. Doesn't effect any other
-                        output option.
-  -f, --format FORMAT [NAME] [FORMAT [NAME] ...]
-                        Output the result to a file in the given format:
-                        image, gpl or colorslurp. A name for the file can be
-                        supplied. Can be used multiple times to output
-                        multiple formats.
+  -h, --help           show this help message and exit
+  --version            show program's version number and exit
+  -t, --tolerance [N]  Group colors to limit the output and give a better
+                       visual representation. Based on a scale from 0 to 100.
+                       Where 0 won't group any color and 100 will group all
+                       colors into one. Tolerance 0 will bypass all
+                       conversion. Defaults to 25.
+  -l, --limit [N]      Upper limit to the number of extracted colors presented
+                       in the output.
+  -s, --silence        Silences the default output. Doesn't effect any other
+                       output option.
+  -f, --format FORMAT  Output the result to a file in the given format. Can be
+                       used multiple times to output multiple formats.
 ```
 
 ## Known Issues
