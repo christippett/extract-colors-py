@@ -137,6 +137,10 @@ The file will use the name of the original image.
 $ extcolors gameboy.png -f colorslurp
 ```
 
+![colorslurp_palette.png](docs/colorslurp_palette.png)
+
+---
+
 Multiple formats can be output in a single run by providing the
 `-f` / `--format` flag multiple times:
 
