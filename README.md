@@ -13,19 +13,13 @@ While the image will provide a palette for a visual representation.
 To install the command-line tool globally:
 
 ```bash
-$ uv tool install extcolors
+$ uv tool install git+https://github.com/christippett/extcolors
 ```
 
 To add it as a dependency to your project:
 
 ```bash
-$ uv add extcolors
-```
-
-### With pip
-
-```bash
-$ pip install extcolors
+$ uv add git+https://github.com/christippett/extcolors
 ```
 
 ### Manually
@@ -36,7 +30,7 @@ $ pip install extcolors
 4. Run the following command:
 
 ```bash
-$ uv pip install .  # or pip install .
+$ uv pip install .
 ```
 
 ## Usage
